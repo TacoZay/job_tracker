@@ -1,28 +1,23 @@
 import 'package:flutter/material.dart';
 
+import 'screens/homeScreen.dart';
+
 void main() {
-  runApp(const JobTrackerApp());
+  runApp(const MyApp());
 }
 
-class JobTrackerApp extends StatelessWidget {
-  const JobTrackerApp({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Job Tracker',
+      title: 'Flutter Demo',
       theme: ThemeData(
-        primarySwatch: Colors.blue,
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
         useMaterial3: true,
-      ), // Added comma here
-      home: const HomePage(),
+      ),
+      home: HomeScreen(),
     );
   }
-}
-
-class HomePage extends StatelessWidget {
-  const HomePage({super.key});
-
-  @override
-  Widget build(BuildContext context) {}
 }
