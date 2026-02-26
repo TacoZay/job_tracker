@@ -83,6 +83,9 @@ class _HomeScreenState extends State<HomeScreen> {
               DataColumn(label: Text('Company')),
               DataColumn(label: Text('Role')),
               DataColumn(label: Text('Status')),
+              DataColumn(
+                label: Text('Actions'),
+              ), // this will be the new label for the trash can feature
             ],
 
             //I think this will label the rows jobs
@@ -94,6 +97,35 @@ class _HomeScreenState extends State<HomeScreen> {
                       DataCell(Text(job.company)),
                       DataCell(Text(job.role)),
                       DataCell(Text(job.status)),
+                      DataCell(
+                        IconButton(
+                          icon: const Icon(
+                            Icons.delete,
+                            color: Colors.redAccent,
+                          ),
+                          onPressed: () {
+                            final removedJob = job;
+                            setState(() {
+                              _jobs.remove(job);
+                            });
+
+                            //Show a message at the bottom with an Undo button
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Deleted ${job.company}'),
+                                action: SnackBarAction(
+                                  label: 'Undo',
+                                  onPressed: () {
+                                    setState(() {
+                                      _jobs.add(removedJob);
+                                    });
+                                  },
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
                     ],
                   ),
                 )
