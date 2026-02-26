@@ -72,6 +72,8 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
 
       body: SingleChildScrollView(
+        /*this is pretty much the beginning of the data Table
+          It will adjust to the view of the webpage */
         child: DataTable(
           columns: const [
             DataColumn(label: Text('Company')),
@@ -79,8 +81,10 @@ class _HomeScreenState extends State<HomeScreen> {
             DataColumn(label: Text('Status')),
           ],
 
+          //I think this will label the rows jobs
           rows: _jobs
               .map(
+                //this below should be the code that imports the jobs listed from the job list
                 (job) => DataRow(
                   cells: [
                     DataCell(Text(job.company)),
@@ -94,7 +98,8 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
 
       floatingActionButton: FloatingActionButton(
-        onPressed: _addJobDialog,
+        onPressed:
+            _addJobDialog, //added addJobDialog to give the button an actual action now
         child: const Icon(Icons.add),
       ),
     );
