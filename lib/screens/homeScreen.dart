@@ -74,26 +74,31 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SingleChildScrollView(
         /*this is pretty much the beginning of the data Table
           It will adjust to the view of the webpage */
-        child: DataTable(
-          columns: const [
-            DataColumn(label: Text('Company')),
-            DataColumn(label: Text('Role')),
-            DataColumn(label: Text('Status')),
-          ],
+        scrollDirection: Axis.vertical,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
 
-          //I think this will label the rows jobs
-          rows: _jobs
-              .map(
-                //this below should be the code that imports the jobs listed from the job list
-                (job) => DataRow(
-                  cells: [
-                    DataCell(Text(job.company)),
-                    DataCell(Text(job.role)),
-                    DataCell(Text(job.status)),
-                  ],
-                ),
-              )
-              .toList(),
+          child: DataTable(
+            columns: const [
+              DataColumn(label: Text('Company')),
+              DataColumn(label: Text('Role')),
+              DataColumn(label: Text('Status')),
+            ],
+
+            //I think this will label the rows jobs
+            rows: _jobs
+                .map(
+                  //this below should be the code that imports the jobs listed from the job list
+                  (job) => DataRow(
+                    cells: [
+                      DataCell(Text(job.company)),
+                      DataCell(Text(job.role)),
+                      DataCell(Text(job.status)),
+                    ],
+                  ),
+                )
+                .toList(),
+          ),
         ),
       ),
 
