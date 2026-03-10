@@ -19,47 +19,71 @@ class _HomeScreenState extends State<HomeScreen> {
   void _addJobDialog() {
     final companyController = TextEditingController();
     final roleController = TextEditingController();
-
+    String selectedStatus = 'Applied';
+    
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Add Job Application'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: companyController,
-              decoration: const InputDecoration(labelText: 'Company'),
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState){
+          return AlertDialog(
+            title: const Text('Add Job Application'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: companyController,
+                  decoration: const InputDecoration(labelText: 'Company'),
+                ),
+
+                TextField(
+                  controller: roleController,
+                  decoration: const InputDecoration(labelText: 'Role'),
+                ),
+                const SizedBox(height: 20),
+                DropdownButton<String>(
+                  value: selectedStatus,
+                  isExpanded: true,
+                  items: ['Applied', 'Interviewing', 'Accepted', 'Rejected']
+                    .map((status) => DropdownMenuItem(
+                      value: status,
+                      child: Text(status),
+                    ))
+                    .toList(),
+                  onChanged: (value) {
+                    setDialogState(() {
+                      selectedStatus = value!;
+                    });
+                  }
+                ),
+              ],
             ),
-            TextField(
-              controller: roleController,
-              decoration: const InputDecoration(labelText: 'Role'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              setState(() {
-                _jobs.add(
-                  Job(
-                    company: companyController.text,
-                    role: roleController.text,
-                    status: 'Applied',
-                  ),
-                );
-              });
-              Navigator.pop(context);
-            },
-            child: const Text('Add'),
-          ),
-        ],
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  if (companyController.text.isNotEmpty){
+                    setState(() {
+                      _jobs.add(Job(
+                        company: companyController.text,
+                        role: roleController.text,
+                        status: selectedStatus,
+                      ));
+                    });
+                    Navigator.pop(context);
+                  }
+                },
+                child: const Text('Add'),
+              ),
+            ],
+          );
+        }, 
       ),
     );
+  
+      
   }
 
   @override
@@ -84,12 +108,9 @@ class _HomeScreenState extends State<HomeScreen> {
               DataColumn(label: Text('Role')),
               DataColumn(label: Text('Status')),
               DataColumn(
-                label: Text('Actions'),
-              ), // this will be the new label for the trash can feature
-            ],
-
-            //I think this will label the rows jobs
-            rows: _jobs
+                label: Text('Actions')),    // this will be the new label for the trash can feature
+            ], 
+               rows: _jobs
                 .map(
                   //this below should be the code that imports the jobs listed from the job list
                   (job) => DataRow(
@@ -127,9 +148,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                     ],
-                  ),
-                )
-                .toList(),
+                  )).toList(),
+            //I think this will label the rows jobs
+           
           ),
         ),
       ),
