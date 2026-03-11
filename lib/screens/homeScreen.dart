@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/job.dart';
 
@@ -11,10 +13,38 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   //create a list to hold the jobs using the job model
-  final List<Job> _jobs = [
+  List<Job> _jobs = [
     Job(company: 'Google', role: 'Flutter Dev', status: 'Applied'),
   ];
 
+  //Save the list to storage
+  Future<void> _saveJobs() async{
+    final prefs = await SharedPreferences.getInstance();
+
+    //Convert list of Jobs to a JSON string
+    final String encodedData = json.encode(_jobs.map((job) => job.toJson()).toList());
+    await prefs.setString('user_jobs', encodedData);
+  }
+
+  //Load the list from storage
+  Future<void> _loadJobs() async{
+    final prefs = await SharedPreferences.getInstance();
+    final String? savedData = prefs.getString('user_jobs');
+
+    if(savedData != null){
+      final List<dynamic> decodedData = json.decode(savedData);
+      setState(() {
+        _jobs = decodedData.map((item) => Job.fromJson(item)).toList();
+      });
+    }
+  }
+
+
+@override
+void initState() {
+  super.initState();
+  _loadJobs();
+}
   //Function to show the input dialog
   void _addJobDialog() {
     final companyController = TextEditingController();
@@ -72,6 +102,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         status: selectedStatus,
                       ));
                     });
+                    _saveJobs();
                     Navigator.pop(context);
                   }
                 },
@@ -140,6 +171,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     setState(() {
                                       _jobs.add(removedJob);
                                     });
+                                    _saveJobs();            //Added this line to update the 'save file' after a deletion
                                   },
                                 ),
                               ),
