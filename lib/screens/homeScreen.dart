@@ -112,9 +112,68 @@ void initState() {
           );
         }, 
       ),
+    ); 
+  }
+
+  void _editJobDialog(int index){
+    //Pre-fill controllers with existing data
+    final companyController = TextEditingController(text: _jobs[index].company);
+    final roleController = TextEditingController(text: _jobs [index].role);
+    String selectedStatus = _jobs[index].status;
+
+    showDialog(
+      context: context,
+      builder: (context) => StatefulBuilder( 
+        builder: (context, setDialogState){
+          return AlertDialog(
+            title: const Text('Add Job Application'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: companyController,
+                  decoration: const InputDecoration(labelText: 'Company'),
+                ),
+
+                TextField(
+                  controller: roleController,
+                  decoration: const InputDecoration(labelText: 'Role'),
+                ),
+                const SizedBox(height: 20),
+                DropdownButton<String>(
+                  value: selectedStatus,
+                  isExpanded: true,
+                  items: ['Applied', 'Interviewing', 'Accepted', 'Rejected']
+                    .map((status) => DropdownMenuItem(
+                      value: status,
+                      child: Text(status),
+                    ))
+                  .toList(),
+                onChanged: (val) => setDialogState (() => selectedStatus = val!),
+              ),
+            ],
+          ),
+
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+            ElevatedButton(
+              onPressed: () {
+                setState(() {
+                  //We replace teh item at the specific index with a new job object
+                  _jobs[index] = Job(
+                    company: companyController.text,
+                    role: roleController.text,
+                    status: selectedStatus,
+                  );
+                });
+                Navigator.pop(context);
+              },
+              child: const Text('Save Changes')
+            ),
+          ],
+        );
+      }),
     );
-  
-      
   }
 
   @override
@@ -134,55 +193,45 @@ void initState() {
           scrollDirection: Axis.horizontal,
 
           child: DataTable(
-            columns: const [
+            columns: const[
               DataColumn(label: Text('Company')),
               DataColumn(label: Text('Role')),
               DataColumn(label: Text('Status')),
-              DataColumn(
-                label: Text('Actions')),    // this will be the new label for the trash can feature
-            ], 
-               rows: _jobs
-                .map(
-                  //this below should be the code that imports the jobs listed from the job list
-                  (job) => DataRow(
-                    cells: [
-                      DataCell(Text(job.company)),
-                      DataCell(Text(job.role)),
-                      DataCell(Text(job.status)),
-                      DataCell(
-                        IconButton(
-                          icon: const Icon(
-                            Icons.delete,
-                            color: Colors.redAccent,
-                          ),
-                          onPressed: () {
-                            final removedJob = job;
-                            setState(() {
-                              _jobs.remove(job);
-                            });
+              DataColumn(label: Text('Actions'))
+            ],
 
-                            //Show a message at the bottom with an Undo button
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Deleted ${job.company}'),
-                                action: SnackBarAction(
-                                  label: 'Undo',
-                                  onPressed: () {
-                                    setState(() {
-                                      _jobs.add(removedJob);
-                                    });
-                                    _saveJobs();            //Added this line to update the 'save file' after a deletion
-                                  },
-                                ),
-                              ),
-                            );
-                          },
+            //this is the rows block
+
+            rows: _jobs.asMap().entries.map((entry){
+              int index = entry.key;
+              Job job = entry.value;
+
+              return DataRow(
+                cells: [
+                  DataCell(Text(job.company)),
+                  DataCell(Text(job.role)),
+                  DataCell(Text(job.status)),
+                  DataCell(
+                    Row(
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.edit, color: Colors.blue),
+                          onPressed: () => _editJobDialog(index)
                         ),
-                      ),
-                    ],
-                  )).toList(),
-            //I think this will label the rows jobs
-           
+                        IconButton(
+                          icon: const Icon(Icons.delete, color: Colors.red),
+                          onPressed: () {
+                            setState(() {
+                              _jobs.removeAt(index);    //removes by position
+                            });
+                          } 
+                        )
+                      ]
+                    )
+                  )
+                ],
+              );
+            }).toList(),
           ),
         ),
       ),
